@@ -18,6 +18,17 @@ This document is the standalone overview for the Installio/Breengy Partner API. 
 
 Webhooks (`lead_created`, `job.created`, `job.status_changed`, `sales.status_changed`, `job.scheduled`, `job.rescheduled`, `job.unscheduled`) are documented in §4–§5 below. Use [Get Leads](./partnerGetLeads.md) to pull/reconcile a lead if a webhook was missed.
 
+### Changelog
+
+#### 1.5 — `job.created`
+
+**Breaking for partners who treated create-with-date as `job.scheduled` or create as `job.status_changed`.**
+
+- New event: `job.created` once when any job is created (install, survey, remedial, and every other path).
+- A job created with a date already set no longer sends `job.scheduled`. Read that date from `schedule` on `job.created`.
+- Creation no longer sends `job.status_changed`. The initial status is `status` on `job.created`.
+- **Migration:** subscribe to `job.created`. Use it for jobs (including surveys) that arrive already booked. Keep listening to `job.scheduled` only for dates added later to an existing job.
+
 ---
 
 ## 1. Base URLs and environments
