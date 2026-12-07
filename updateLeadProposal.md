@@ -3,7 +3,7 @@
 **Version:** 1.0  
 **Function:** `updateLeadProposal`  
 **Method:** `POST`  
-**Purpose:** Let a partner mark their own lead `proposal_accepted` or `closed_lost` (INS-1310).
+**Purpose:** Let a partner mark their own lead `proposal_accepted` or `closed_lost`.
 
 **Related:** Same partner API keys as [Partner Lead Submit](./Partner-Lead-Submit-API.md). Current status is readable with [Get Leads](./partnerGetLeads.md). Status and job changes are also pushed to the partner `webhookUrl`. Set that URL with [POST /partnerWebhookSubscriptions](./partnerWebhookSubscriptions.md).
 

@@ -329,6 +329,8 @@ Supported `sales_status` values (fine-grain): `new`, `attempted_contact`, `conta
 
 Supported `sales_phase` values (coarse / partner default): `new`, `qualifying`, `survey`, `quote`, `validation`, `won`, `lost`.
 
+Sales Handover is internal. A heat-trial lead stays `proposal_accepted` / `won` for partners when it reaches Sales Handover, and `sales.status_changed` is not sent for that step. The install job arrives as `job.created`.
+
 ### 5.3 `job.scheduled`
 
 ```json
