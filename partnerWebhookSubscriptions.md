@@ -45,7 +45,7 @@ https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/partnerWebhookSubscriptio
 | `webhookUrl` | yes | Public `https://` URL |
 | `enabled` | no | Defaults to `true`. `false` pauses delivery |
 | `description` | no | Stored label. Empty becomes `null` |
-| `eventTypes` | no | Omit to store `job.status_changed`, `sales.status_changed`, and `job.created`. A custom array replaces that default. A subscription that still stores only the previous default also receives `job.created` |
+| `eventTypes` | no | Omit for every event: `job.status_changed`, `sales.status_changed`, `job.created`, `lead_created`, `job.scheduled`, `job.rescheduled`, and `job.unscheduled`, plus events added later (stored as `null`). A custom array limits delivery to those events. An unknown name returns **400** |
 
 You cannot choose `signingSecret`. Installio generates it.
 
@@ -56,7 +56,7 @@ You cannot choose `signingSecret`. Installio generates it.
     "id": "subscription-id",
     "webhookUrl": "https://partner.example.com/installio/webhooks",
     "enabled": true,
-    "eventTypes": ["job.status_changed", "sales.status_changed", "job.created"],
+    "eventTypes": ["job.status_changed", "sales.status_changed", "job.created", "lead_created", "job.scheduled", "job.rescheduled", "job.unscheduled"],
     "description": "ECS status listener",
     "signingSecret": "whsec_…",
     "createdAt": "2026-11-05T12:00:00.000Z",
@@ -96,7 +96,7 @@ Send `subscriptionId` plus at least one change.
 | `webhookUrl` | Public `https://` URL |
 | `enabled` | `false` pauses delivery without deleting the subscription |
 | `description` | Pass `null` or `""` to clear it |
-| `eventTypes` | Replaces the stored list. An empty array resets to the default |
+| `eventTypes` | Replaces the stored list. An empty array means every event, including events added later. An unknown name returns **400** |
 | `rotateSigningSecret` | `true` issues a new `signingSecret` immediately. The previous secret stops verifying |
 
 A `signingSecret` field in the body is ignored.
@@ -142,7 +142,7 @@ function verifyInstallioWebhook(signingSecret, rawBody, timestampHeader, signatu
 }
 ```
 
-Distinguish events with `event_type`. Treat delivery as at-least-once and use `event_id` if you need idempotency.
+Distinguish events with `event_type`. Each event is sent once and is not retried. Reconcile with GET `/leads` and GET `/jobs`. An event can occasionally arrive twice with a different `event_id`, so compare `occurred_at` and the current state.
 
 ---
 

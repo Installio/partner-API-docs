@@ -2,7 +2,7 @@
 
 **Audience:** External partner engineering teams integrating CRM and lead flows  
 **Status:** Shareable externally  
-**Version:** 1.5
+**Version:** 1.6
 
 This document is the standalone overview for the Installio/Breengy Partner API. It covers environments, authentication, endpoint selection, usage guidance, rate limiting, webhook events, and error handling.
 
@@ -14,11 +14,21 @@ This document is the standalone overview for the Installio/Breengy Partner API. 
 | [Partner Estimate Submit](./partnerEstimateSubmit.md) | Estimate only, no Spruce job (`POST /partnerEstimateSubmit`) |
 | [Update Lead Customer](./updateLeadCustomer.md) | Patch customer / callback / `outreachAllowed` on an existing lead (`PATCH /updateLeadCustomer`) |
 | [Get Leads](./partnerGetLeads.md) | List or fetch leads and current `sales_status` / `sales_phase` (`GET /leads`) |
+| [Get Jobs](./partnerGetJobs.md) | List or fetch jobs for a lead or property (`GET /jobs`) |
+| [Update lead proposal](./updateLeadProposal.md) | Mark a lead `proposal_accepted` or `closed_lost` (`POST /updateLeadProposal`) |
 | [Webhook subscriptions](./partnerWebhookSubscriptions.md) | Set the destination URL and read the signing secret (`/partnerWebhookSubscriptions`) |
 
-Webhooks (`lead_created`, `job.created`, `job.status_changed`, `sales.status_changed`, `job.scheduled`, `job.rescheduled`, `job.unscheduled`) are documented in §4–§5 below. Use [Get Leads](./partnerGetLeads.md) to pull/reconcile a lead if a webhook was missed.
+Webhooks (`lead_created`, `job.created`, `job.status_changed`, `sales.status_changed`, `job.scheduled`, `job.rescheduled`, `job.unscheduled`) are documented in §4–§5 below. Use [Get Leads](./partnerGetLeads.md) to pull/reconcile a lead, and [Get Jobs](./partnerGetJobs.md) to pull/reconcile a job, if a webhook was missed.
 
 ### Changelog
+
+#### 1.6 — Jobs, lead outcome, and webhook delivery
+
+- New docs: [Get Jobs](./partnerGetJobs.md) (`GET /jobs`) and [Update lead proposal](./updateLeadProposal.md) (`POST /updateLeadProposal`).
+- `POST /updateLeadProposal`: a repeat returns `idempotent: true` with the lead's current `sales_status` and `sales_phase`. A `409` returns the current partner-facing `sales_status`.
+- Webhook subscriptions: omitting `eventTypes` means every event, including events added later. An unknown event name now returns `400` instead of being saved.
+- Webhook delivery is clarified: each event is sent once and is not retried. Reconcile with GET `/leads` and GET `/jobs`.
+- GET `/leads` and GET `/jobs`: a filtered page can be empty while `next_cursor` is set. Keep reading until `next_cursor` is `null`.
 
 #### 1.5 — `job.created`
 
@@ -79,6 +89,8 @@ Behavior:
 | `/partnerLeadSubmit`     | `POST`          | Full lead flow: heat (`leadType=heat`, default if omitted) or solar (`leadType=solar`)                                | [Partner-Lead-Submit-API.md](./Partner-Lead-Submit-API.md)     |
 | `/updateLeadCustomer`    | `PATCH`         | Update customer contact, `callbackRequest`, and/or `outreachAllowed` on an existing lead                             | [updateLeadCustomer.md](./updateLeadCustomer.md)               |
 | `/leads`                 | `GET`           | List/fetch partner-scoped leads with Installio `sales_status` / `sales_phase`                                        | [partnerGetLeads.md](./partnerGetLeads.md)                     |
+| `/jobs`                  | `GET`           | List/fetch partner-scoped jobs, including surveys and remedials on a property                                        | [partnerGetJobs.md](./partnerGetJobs.md)                       |
+| `/updateLeadProposal`    | `POST`          | Mark a partner lead `proposal_accepted` or `closed_lost`                                                             | [updateLeadProposal.md](./updateLeadProposal.md)               |
 | `/partnerWebhookSubscriptions` | `GET`, `POST`, `PUT` | Set the HTTPS URL that receives partner webhooks, and read or rotate the signing secret                    | [partnerWebhookSubscriptions.md](./partnerWebhookSubscriptions.md) |
 | `/partnerEstimateSubmit` | `POST`          | Heat pump estimate only (no Spruce job)                                                                              | [partnerEstimateSubmit.md](./partnerEstimateSubmit.md)         |
 | Lead created webhook     | Partner webhook | OMS → Partner                                                                                                        | Sends `lead_created` when a lead is created, to partner `webhookUrl` |
@@ -197,10 +209,26 @@ Schedule instants are ISO-8601 UTC. `timezone` is always `Europe/London`. Format
 - Updates customer details on the lead.
 - Full spec: [updateLeadCustomer.md](./updateLeadCustomer.md)
 
-## 4.2.2 Discover / reconcile leads
+## 4.2.2 Update lead proposal
+
+- Use **POST `/updateLeadProposal`** when the partner owns the proposal stage and needs to mark their lead `proposal_accepted` or `closed_lost`.
+- `proposal_accepted` marks the lead accepted. The response does not include a job. A heat-trial lead waits for Sales Handover; the partner then receives `job.created`.
+- Solar `proposal_accepted` updates the lead only. The install job still waits for Design Validated.
+- `closed_lost` closes the lead and does not create a job.
+- Full spec: [updateLeadProposal.md](./updateLeadProposal.md)
+
+## 4.2.3 Discover / reconcile leads
 
 - Use **GET `/leads`** to list or fetch partner-scoped leads and read Installio `sales_status` / `sales_phase`.
 - Full spec: [partnerGetLeads.md](./partnerGetLeads.md)
+
+## 4.2.4 Discover / reconcile jobs
+
+- Use **GET `/jobs`** to list or fetch partner-scoped jobs.
+- `lead_id` returns jobs linked to that lead. It does not add other jobs on the same property.
+- `property_id` returns every job linked to that property, including a survey or remedial on a different lead.
+- Each job includes `job_url`, the same URL for the partner portal and OMS.
+- Full spec: [partnerGetJobs.md](./partnerGetJobs.md)
 
 ## 4.3 Set partner `webhookUrl`
 
@@ -413,11 +441,11 @@ Notes:
 
 - All of these events are delivered to the same partner `webhookUrl` subscription(s).
 - `old_status` / `new_status` on `sales.status_changed` mirror `old_sales_status` / `new_sales_status` for compatibility.
-- Omit `eventTypes` and the subscription stores `job.status_changed` and `sales.status_changed`. A stored list that is only `job.status_changed` is treated as that same default. Send `eventTypes` to choose a different set. Delivery still follows that list.
+- Omit `eventTypes` to receive every event, including events added later. Subscriptions saved with an earlier default list also receive every event. Send `eventTypes` to choose a smaller set; an unknown event name returns `400`.
 - Every delivery includes `X-Installio-Signature`. Verify it with the subscription `signingSecret` before trusting the body. See [webhook subscriptions](./partnerWebhookSubscriptions.md).
-- Delivery is best effort to active partner webhook targets. Per-target HTTP and network failures are logged and do not fail lead creation.
-- Partners should key handlers on `event_type` and treat delivery as at-least-once (use `event_id` for idempotency if needed).
-- If a `lead_created` webhook is missed, reconcile with [GET `/leads`](./partnerGetLeads.md).
+- Delivery is best effort to active partner webhook targets. Each event is sent once. A timeout or non-`2xx` response is logged and not retried, and it does not fail lead creation.
+- Key handlers on `event_type`. Treat an event as a signal that something changed and read the current state from the API. An event can occasionally arrive twice with a different `event_id`, so compare `occurred_at` and the current state rather than relying on `event_id` alone.
+- Reconcile on a schedule (for example hourly) with [GET `/leads`](./partnerGetLeads.md) and [GET `/jobs`](./partnerGetJobs.md) using `updated_after`, so a missed event is picked up.
 
 ---
 
@@ -458,8 +486,10 @@ Typical status codes:
 | `403` | Partner mismatch or disabled partner   |
 | `404` | Partner or resource not found          |
 | `405` | Method not allowed                     |
+| `409` | Conflict (for example a repeat submit with the same `Idempotency-Key` while the first is still running, or the other outcome on a closed lead) |
 | `429` | Rate limit exceeded                    |
 | `500` | Internal server error                  |
+| `502` | A service Installio depends on failed. Nothing was changed; retry with backoff |
 
 Integration guidance:
 
@@ -473,7 +503,7 @@ Integration guidance:
 
 1. Obtain partner API key and target environment URL.
 2. Integrate `partnerLeadSubmit` for lead submissions.
-3. Optionally use GET `/leads` to reconcile Installio `sales_status` / `sales_phase`.
+3. Use GET `/leads` to reconcile Installio `sales_status` / `sales_phase`, and GET `/jobs` to reconcile jobs. Webhooks are not retried, so run this on a schedule.
 4. `POST /partnerWebhookSubscriptions` with your public HTTPS `webhookUrl`. Store the returned `signingSecret`.
 5. Verify `X-Installio-Signature` on each delivery, then return `2xx` within 8 seconds. Payloads are `lead_created`, `job.created`, `job.status_changed`, `sales.status_changed`, `job.scheduled`, `job.rescheduled`, and `job.unscheduled`.
 6. Add monitoring for `429` and `5xx` responses.

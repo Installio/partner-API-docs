@@ -604,6 +604,7 @@ Battery-only — `leadType: "solar"` + `technology: ["battery"]`:
   "semi_detached",
   "semi-detached",
   "terrace",
+  "mid_terrace",
   "mid-terrace",
   "end-terrace",
   "end_terrace"
