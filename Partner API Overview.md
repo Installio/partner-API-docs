@@ -2,7 +2,7 @@
 
 **Audience:** External partner engineering teams integrating CRM and lead flows  
 **Status:** Shareable externally  
-**Version:** 1.6
+**Version:** 1.7
 
 This document is the standalone overview for the Installio/Breengy Partner API. It covers environments, authentication, endpoint selection, usage guidance, rate limiting, webhook events, and error handling.
 
@@ -21,6 +21,10 @@ This document is the standalone overview for the Installio/Breengy Partner API. 
 Webhooks (`lead_created`, `job.created`, `job.status_changed`, `sales.status_changed`, `job.scheduled`, `job.rescheduled`, `job.unscheduled`) are documented in §4–§5 below. Use [Get Leads](./partnerGetLeads.md) to pull/reconcile a lead, and [Get Jobs](./partnerGetJobs.md) to pull/reconcile a job, if a webhook was missed.
 
 ### Changelog
+
+#### 1.7 — Public base URLs
+
+- Sandbox is `https://sandbox-api.installio.co.uk`. Production is `https://api.installio.co.uk`. Paths are unchanged. The previous Cloud Functions URLs still work.
 
 #### 1.6 — Jobs, lead outcome, and webhook delivery
 
@@ -43,16 +47,12 @@ Webhooks (`lead_created`, `job.created`, `job.status_changed`, `sales.status_cha
 
 ## 1. Base URLs and environments
 
-All endpoints are deployed as Google Cloud Functions in `europe-west2`.
+- **Sandbox:**  
+  `https://sandbox-api.installio.co.uk`
+- **Production:**  
+  `https://api.installio.co.uk`
 
-- **Development (example):**  
-  `https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net`
-- **Production (example):**  
-  `https://europe-west2-co-pilot-b7f8e.cloudfunctions.net`
-- **Local emulator (example):**  
-  `http://127.0.0.1:5001/<project-id>/europe-west2`
-
-Confirm exact URLs with your platform administrator before go-live.
+Paths are the same in both environments. The previous Cloud Functions URLs still work.
 
 ---
 

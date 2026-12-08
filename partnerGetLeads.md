@@ -32,13 +32,13 @@ Use **GET `/leads`** to pull the current Installio sales status for leads that b
 **Development (example):**
 
 ```
-https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/leads
+https://sandbox-api.installio.co.uk/leads
 ```
 
 **Production (example):**
 
 ```
-https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/leads
+https://api.installio.co.uk/leads
 ```
 
 ---

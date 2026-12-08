@@ -30,13 +30,13 @@
 **Development (example):**
 
 ```
-https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/jobs
+https://sandbox-api.installio.co.uk/jobs
 ```
 
 **Production (example):**
 
 ```
-https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/jobs
+https://api.installio.co.uk/jobs
 ```
 
 ---

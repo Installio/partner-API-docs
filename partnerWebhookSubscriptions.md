@@ -20,13 +20,13 @@ The webhook URL is not a field in OMS, and it is not sent when you create a lead
 **Development (example):**
 
 ```
-https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/partnerWebhookSubscriptions
+https://sandbox-api.installio.co.uk/partnerWebhookSubscriptions
 ```
 
 **Production (example):**
 
 ```
-https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/partnerWebhookSubscriptions
+https://api.installio.co.uk/partnerWebhookSubscriptions
 ```
 
 ---

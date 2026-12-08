@@ -32,11 +32,11 @@ The request is on the lead. There is no proposal id.
 
 **Development (example):**
 
-`https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/updateLeadProposal`
+`https://sandbox-api.installio.co.uk/updateLeadProposal`
 
 **Production (example):**
 
-`https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/updateLeadProposal`
+`https://api.installio.co.uk/updateLeadProposal`
 
 Auth matches the other partner endpoints: `Authorization: Bearer <partner-api-key>`.
 
