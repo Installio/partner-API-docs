@@ -34,13 +34,13 @@ This endpoint does **not** change property, EPC, estimate, or Spruce job data—
 **Development (example):**
 
 ```
-https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/updateLeadCustomer
+https://sandbox-api.installio.co.uk/updateLeadCustomer
 ```
 
 **Production (example):**
 
 ```
-https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/updateLeadCustomer
+https://api.installio.co.uk/updateLeadCustomer
 ```
 
 **Local emulator (example):**
@@ -277,7 +277,7 @@ The same **per-partner** limits apply as for Partner Lead Submit and Partner Est
 
 ```bash
 curl -sS -X PATCH \
-  'https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/updateLeadCustomer' \
+  'https://sandbox-api.installio.co.uk/updateLeadCustomer' \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer YOUR_PARTNER_API_KEY' \
   -d '{
@@ -292,7 +292,7 @@ curl -sS -X PATCH \
 
 ```bash
 curl -sS -X PATCH \
-  'https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/updateLeadCustomer' \
+  'https://sandbox-api.installio.co.uk/updateLeadCustomer' \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer YOUR_PARTNER_API_KEY' \
   -d '{
@@ -356,7 +356,7 @@ curl -sS -X PATCH \
 
 ```bash
 curl -sS -X PATCH \
-  'https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/updateLeadCustomer' \
+  'https://sandbox-api.installio.co.uk/updateLeadCustomer' \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer YOUR_PARTNER_API_KEY' \
   -d '{
@@ -374,7 +374,7 @@ curl -sS -X PATCH \
 
 ```bash
 curl -sS -X PATCH \
-  'https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/updateLeadCustomer' \
+  'https://sandbox-api.installio.co.uk/updateLeadCustomer' \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer YOUR_PARTNER_API_KEY' \
   -d '{

@@ -42,13 +42,13 @@ The same request can also include an optional `callbackRequest` object. This sup
 **Sandbox (dev):**
 
 ```
-https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/partnerLeadSubmit
+https://sandbox-api.installio.co.uk/partnerLeadSubmit
 ```
 
 **Production (prod):**
 
 ```
-https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/partnerLeadSubmit
+https://api.installio.co.uk/partnerLeadSubmit
 ```
 
 ### 2.2 Headers
@@ -604,6 +604,7 @@ Battery-only — `leadType: "solar"` + `technology: ["battery"]`:
   "semi_detached",
   "semi-detached",
   "terrace",
+  "mid_terrace",
   "mid-terrace",
   "end-terrace",
   "end_terrace"

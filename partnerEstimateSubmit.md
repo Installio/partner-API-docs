@@ -29,13 +29,13 @@ Use **partnerEstimateSubmit** when you only need an estimate and internal persis
 **Development (example):**
 
 ```
-https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/partnerEstimateSubmit
+https://sandbox-api.installio.co.uk/partnerEstimateSubmit
 ```
 
 **Production (example):**
 
 ```
-https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/partnerEstimateSubmit
+https://api.installio.co.uk/partnerEstimateSubmit
 ```
 
 **Local emulator (example):** replace project and port if your `firebase.json` differs.
@@ -238,7 +238,7 @@ Each successful request creates a document in the **`leads`** collection with:
 
 ```bash
 curl -sS -X POST \
-  'https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/partnerEstimateSubmit' \
+  'https://sandbox-api.installio.co.uk/partnerEstimateSubmit' \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer YOUR_PARTNER_API_KEY' \
   -d '{
@@ -276,7 +276,7 @@ curl -sS -X POST \
 
 ```bash
 curl -sS -X POST \
-  'https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/partnerEstimateSubmit' \
+  'https://sandbox-api.installio.co.uk/partnerEstimateSubmit' \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer YOUR_PARTNER_API_KEY' \
   -d '{

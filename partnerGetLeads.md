@@ -5,7 +5,7 @@
 **Method:** `GET`  
 **Purpose:** Discover and reconcile partner-scoped leads, including Installio-normalized commercial sales status (`sales_status` / `sales_phase`).
 
-**Related:** Same partner API keys as [Partner Lead Submit](./Partner-Lead-Submit-API.md). New leads are pushed via `lead_created`, and sales status changes via `sales.status_changed`, on the partner `webhookUrl` ([Partner API overview](./Partner%20API%20Overview.md)). Set that URL with [POST /partnerWebhookSubscriptions](./partnerWebhookSubscriptions.md).
+**Related:** Same partner API keys as [Partner Lead Submit](./Partner-Lead-Submit-API.md). New leads are pushed via `lead_created`, and sales status changes via `sales.status_changed`, on the partner `webhookUrl` ([Partner API overview](./Partner%20API%20Overview.md)). Jobs for a lead are listed with [Get Jobs](./partnerGetJobs.md). Set that URL with [POST /partnerWebhookSubscriptions](./partnerWebhookSubscriptions.md).
 
 ---
 
@@ -15,6 +15,7 @@
 | -------- | -------- |
 | Create a new lead | `partnerLeadSubmit` / `partnerEstimateSubmit` |
 | Correct customer contact / callback / `outreachAllowed` | `updateLeadCustomer` |
+| Mark a lead accepted or lost | `updateLeadProposal` |
 | **List or look up leads for CRM reconciliation** | **`leads` (GET)** |
 | Receive a push when a lead is created | partner `webhookUrl` (`lead_created`), set via [webhook subscriptions](./partnerWebhookSubscriptions.md) |
 | Receive push updates on sales status | partner `webhookUrl` (`sales.status_changed`) |
@@ -31,13 +32,13 @@ Use **GET `/leads`** to pull the current Installio sales status for leads that b
 **Development (example):**
 
 ```
-https://europe-west2-co-pilot-dev-f762b.cloudfunctions.net/leads
+https://sandbox-api.installio.co.uk/leads
 ```
 
 **Production (example):**
 
 ```
-https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/leads
+https://api.installio.co.uk/leads
 ```
 
 ---
@@ -56,7 +57,7 @@ https://europe-west2-co-pilot-b7f8e.cloudfunctions.net/leads
 Notes:
 
 - List queries are scoped to `partnerId` from the API key. Leads belonging to other partners are never returned (**403** on single-lead mismatch).
-- `sales_status` / `lead_type` / `updated_after` are applied after the partner-scoped Firestore page (continue with `next_cursor` if a filtered page is short).
+- `sales_status` / `lead_type` / `updated_after` are applied after the partner-scoped Firestore page. A filtered page can be short or empty while `next_cursor` is set. Keep reading until `next_cursor` is `null`.
 - Sorting is newest-first by `created_at`.
 
 ---
@@ -112,6 +113,8 @@ When `lead_id` is provided, the same shape is returned with a single entry in `l
 | `ecs` | Present when ECS metadata was stored on the lead; otherwise `null` |
 
 Supported `sales_status` values: `new`, `attempted_contact`, `contacted`, `consultation_booked`, `consultation_completed`, `survey_required`, `survey_booked`, `survey_in_progress`, `survey_completed`, `quote_in_progress`, `proposal_sent`, `proposal_accepted`, `validation_survey_booked`, `validation_survey_completed`, `validation_in_progress`, `validation_completed`, `won`, `closed_lost`.
+
+`ready_for_oms` is internal. Leads at Sales Handover are returned as `proposal_accepted` with `sales_phase` `won`. Filtering `sales_status=ready_for_oms` matches those leads as `proposal_accepted`.
 
 ---
 
