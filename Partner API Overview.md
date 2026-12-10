@@ -446,7 +446,7 @@ Notes:
 - Omit `eventTypes` to receive every event, including events added later. Subscriptions saved with an earlier default list also receive every event. Send `eventTypes` to choose a smaller set; an unknown event name returns `400`.
 - Every delivery includes `X-Installio-Signature`. Verify it with the subscription `signingSecret` before trusting the body. See [webhook subscriptions](./partnerWebhookSubscriptions.md).
 - Delivery is best effort to active partner webhook targets. Each event is sent once. A timeout or non-`2xx` response is logged and not retried, and it does not fail lead creation.
-- Key handlers on `event_type`. Treat an event as a signal that something changed and read the current state from the API. An event can occasionally arrive twice with a different `event_id`, so compare `occurred_at` and the current state rather than relying on `event_id` alone.
+- Key handlers on `event_type`. Treat an event as a signal that something changed and read the current state from the API. `event_id` identifies that delivery, not the change. Each send creates a new id, so compare `occurred_at` and the current state rather than relying on `event_id` alone.
 - Reconcile on a schedule (for example hourly) with [GET `/leads`](./partnerGetLeads.md) and [GET `/jobs`](./partnerGetJobs.md) using `updated_after`, so a missed event is picked up.
 
 ---

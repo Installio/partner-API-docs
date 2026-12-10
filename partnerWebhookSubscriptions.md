@@ -142,7 +142,7 @@ function verifyInstallioWebhook(signingSecret, rawBody, timestampHeader, signatu
 }
 ```
 
-Distinguish events with `event_type`. Each event is sent once and is not retried. Reconcile with GET `/leads` and GET `/jobs`. An event can occasionally arrive twice with a different `event_id`, so compare `occurred_at` and the current state.
+Distinguish events with `event_type`. Each event is sent once and is not retried. Reconcile with GET `/leads` and GET `/jobs`. `event_id` identifies that delivery, not the change. Each send creates a new id, so compare `occurred_at` and the current state.
 
 ---
 
